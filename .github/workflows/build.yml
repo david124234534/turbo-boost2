@@ -1,0 +1,23 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: |
+          curl -fLo mdk.zip https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-47.4.0/forge-1.20.1-47.4.0-mdk.zip
+          unzip -q mdk.zip -d mod
+          rm -rf mod/src
+          unzip -q TurboHunt-1.2.zip -d mod
+          cd mod
+          sed -i 's/^mod_id=.*/mod_id=turbohunt/; s/^mod_name=.*/mod_name=Turbo Hunt/; s/^mod_version=.*/mod_version=1.2.0/; s/^mod_group_id=.*/mod_group_id=com.example.turbohunt/' gradle.properties
+          bash gradlew build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: turbohunt-jar
+          path: mod/build/libs/*.jar
